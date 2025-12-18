@@ -1,113 +1,135 @@
-"use client"
+'use client';
 
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import QRCode from "qrcode.react"
-import { Download, Share2, PrinterIcon as PrintIcon } from "lucide-react"
+import { useState } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { QRCodeCanvas } from 'qrcode.react';
+import { Download, Share2, PrinterIcon as PrintIcon } from 'lucide-react';
 
 export default function CertificateVerificationPage() {
-  const router = useRouter()
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [certificates, setCertificates] = useState([
-    {
-      id: "cert-001",
-      trainee: "John Doe",
-      module: "Doctrine of Salvation",
-      issueDate: "2024-01-15",
-      certificateNumber: "SDA-2024-001",
-      mentorName: "Elder James",
-    },
-    {
-      id: "cert-002",
-      trainee: "Sarah Smith",
-      module: "Bible Study Methods",
-      issueDate: "2024-01-20",
-      certificateNumber: "SDA-2024-002",
-      mentorName: "Pastor David",
-    },
-  ])
+  const [certificateData] = useState({
+    id: 'CERT-2024-001',
+    name: 'John Doe',
+    course: 'Bible Study Completion',
+    date: 'December 18, 2024',
+    issuer: 'SDA Evangelism Department',
+  });
 
-  useEffect(() => {
-    const token = localStorage.getItem("authToken")
-    if (!token) {
-      router.push("/")
-    } else {
-      setIsAuthenticated(true)
+  const qrValue = JSON.stringify({
+    certificateId: certificateData.id,
+    verifyUrl: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify/${certificateData.id}`,
+  });
+
+  const handleDownload = () => {
+    const canvas = document.getElementById('qr-code-canvas') as HTMLCanvasElement;
+    if (canvas) {
+      const url = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `certificate-qr-${certificateData.id}.png`;
+      link.href = url;
+      link.click();
     }
-  }, [router])
+  };
 
-  const generateCertificateQR = (certificateId: string) => {
-    return JSON.stringify({
-      type: "certificate_verification",
-      certificateId,
-      verificationUrl: `${typeof window !== "undefined" ? window.location.origin : ""}/api/verify/certificate/${certificateId}`,
-    })
-  }
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Certificate Verification',
+          text: `Verify certificate ${certificateData.id}`,
+          url: `${typeof window !== 'undefined' ? window.location.origin : ''}/verify/${certificateData.id}`,
+        });
+      } catch (err) {
+        console.error('Share failed:', err);
+      }
+    } else {
+      alert('Sharing is not supported on this device');
+    }
+  };
 
-  if (!isAuthenticated) {
-    return null
-  }
+  const handlePrint = () => {
+    window.print();
+  };
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl mx-auto">
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Training Certificates</h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {certificates.map((cert) => (
-          <Card key={cert.id} className="relative overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-indigo-600 to-indigo-500" />
-            <CardHeader className="pt-6">
-              <CardTitle className="text-lg">{cert.trainee}</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded space-y-3">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Card className="border-0 shadow-2xl bg-white/90 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+              Certificate Verification
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Certificate Details */}
+              <div className="space-y-4">
                 <div>
-                  <p className="text-xs text-gray-600 font-semibold">MODULE</p>
-                  <p className="text-sm">{cert.module}</p>
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs text-gray-600 font-semibold">ISSUED</p>
-                    <p className="text-sm">{cert.issueDate}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-600 font-semibold">CERTIFICATE #</p>
-                    <p className="text-sm font-mono">{cert.certificateNumber}</p>
-                  </div>
+                  <p className="text-sm text-gray-600 font-medium">Certificate ID</p>
+                  <p className="text-lg font-bold text-gray-900">{certificateData.id}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-600 font-semibold">MENTOR</p>
-                  <p className="text-sm">{cert.mentorName}</p>
+                  <p className="text-sm text-gray-600 font-medium">Recipient</p>
+                  <p className="text-lg font-bold text-gray-900">{certificateData.name}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 font-medium">Course</p>
+                  <p className="text-lg font-bold text-gray-900">{certificateData.course}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 font-medium">Date Issued</p>
+                  <p className="text-lg font-bold text-gray-900">{certificateData.date}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-gray-600 font-medium">Issuing Authority</p>
+                  <p className="text-lg font-bold text-gray-900">{certificateData.issuer}</p>
                 </div>
               </div>
 
-              {/* QR Code for Certificate Verification */}
-              <div className="flex flex-col items-center space-y-2 p-3 bg-gray-50 rounded">
-                <p className="text-xs text-gray-600 font-semibold">VERIFICATION QR</p>
-                <QRCode value={generateCertificateQR(cert.id)} size={120} level="H" includeMargin={true} />
-                <p className="text-xs text-gray-500 text-center">Scan to verify authenticity</p>
+              {/* QR Code */}
+              <div className="flex flex-col items-center justify-center space-y-4">
+                <div className="p-6 bg-white rounded-2xl shadow-lg border-4 border-purple-200">
+                  <QRCodeCanvas
+                    id="qr-code-canvas"
+                    value={qrValue}
+                    size={200}
+                    level="H"
+                    includeMargin={true}
+                  />
+                </div>
+                <p className="text-sm text-gray-600 text-center">Scan to verify authenticity</p>
               </div>
+            </div>
 
-              <div className="flex gap-2">
-                <Button className="flex-1" size="sm">
-                  <Download className="w-3 h-3 mr-1" />
-                  Download
-                </Button>
-                <Button variant="outline" className="flex-1 bg-transparent" size="sm">
-                  <PrintIcon className="w-3 h-3 mr-1" />
-                  Print
-                </Button>
-                <Button variant="outline" className="flex-1 bg-transparent" size="sm">
-                  <Share2 className="w-3 h-3 mr-1" />
-                  Share
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+            {/* Action Buttons */}
+            <div className="flex flex-wrap gap-4 pt-6 border-t">
+              <Button
+                onClick={handleDownload}
+                className="flex-1 min-w-[150px] bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                Download QR
+              </Button>
+              <Button
+                onClick={handleShare}
+                variant="outline"
+                className="flex-1 min-w-[150px] border-2 border-purple-300 hover:bg-purple-50"
+              >
+                <Share2 className="w-4 h-4 mr-2" />
+                Share
+              </Button>
+              <Button
+                onClick={handlePrint}
+                variant="outline"
+                className="flex-1 min-w-[150px] border-2 border-purple-300 hover:bg-purple-50"
+              >
+                <PrintIcon className="w-4 h-4 mr-2" />
+                Print
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
-  )
+  );
 }
