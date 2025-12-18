@@ -1,24 +1,10 @@
 services:
   - type: web
     name: sda-evangelism-api
-    env: java
-    plan: free
-    buildCommand: "mvn clean package -DskipTests"
-    startCommand: "java -jar target/*.jar"
+    runtime: java
+    rootDir: backend
+    buildCommand: ./mvnw clean package -DskipTests
+    startCommand: java -jar target/evangelism-0.0.1-SNAPSHOT.jar
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: sda-evangelism-db
-          property: connectionString
-      - key: SPRING_PROFILE
-        value: "prod"
-      - key: JWT_SECRET
-        generateValue: true
-      - key: PORT
-        value: "8080"
-
-databases:
-  - name: sda-evangelism-db
-    databaseName: evangelism_db
-    user: admin
-    plan: free
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
