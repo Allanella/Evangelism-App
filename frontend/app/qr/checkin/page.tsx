@@ -1,50 +1,56 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { QRCodeCanvas } from "qrcode.react"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Copy, Download } from "lucide-react"
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { QRCodeCanvas } from 'qrcode.react';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Copy, Download } from 'lucide-react';
 
 export default function QRCheckInPage() {
-  const [selectedMeeting, setSelectedMeeting] = useState("")
-  const [qrValue, setQrValue] = useState("")
+  const [selectedMeeting, setSelectedMeeting] = useState('');
+  const [qrValue, setQrValue] = useState('');
 
   const meetings = [
-    { id: "1", name: "Sunday Service", date: "2024-12-20" },
-    { id: "2", name: "Wednesday Bible Study", date: "2024-12-18" },
-    { id: "3", name: "Youth Meeting", date: "2024-12-21" },
-    { id: "4", name: "Prayer Meeting", date: "2024-12-19" },
-  ]
+    { id: '1', name: 'Sabbath Service', date: '2024-12-20' },
+    { id: '2', name: 'Wednesday Bible Study', date: '2024-12-18' },
+    { id: '3', name: 'Youth Meeting', date: '2024-12-21' },
+    { id: '4', name: 'Prayer Meeting', date: '2024-12-19' },
+  ];
 
   const handleMeetingChange = (meetingId: string) => {
-    setSelectedMeeting(meetingId)
-    const meeting = meetings.find((m) => m.id === meetingId)
+    setSelectedMeeting(meetingId);
+    const meeting = meetings.find((m) => m.id === meetingId);
     if (meeting) {
-      const checkInUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/checkin/${meetingId}`
-      setQrValue(checkInUrl)
+      const checkInUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/checkin/${meetingId}`;
+      setQrValue(checkInUrl);
     }
-  }
+  };
 
   const handleDownload = () => {
-    const canvas = document.getElementById("checkin-qr-canvas") as HTMLCanvasElement
+    const canvas = document.getElementById('checkin-qr-canvas') as HTMLCanvasElement;
     if (canvas) {
-      const url = canvas.toDataURL("image/png")
-      const link = document.createElement("a")
-      link.download = `meeting-checkin-${selectedMeeting}.png`
-      link.href = url
-      link.click()
+      const url = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `meeting-checkin-${selectedMeeting}.png`;
+      link.href = url;
+      link.click();
     }
-  }
+  };
 
   const handleCopyLink = () => {
     if (qrValue) {
-      navigator.clipboard.writeText(qrValue)
-      alert("Check-in link copied to clipboard!")
+      navigator.clipboard.writeText(qrValue);
+      alert('Check-in link copied to clipboard!');
     }
-  }
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 p-4">
@@ -168,5 +174,5 @@ export default function QRCheckInPage() {
         </Card>
       </div>
     </div>
-  )
+  );
 }
